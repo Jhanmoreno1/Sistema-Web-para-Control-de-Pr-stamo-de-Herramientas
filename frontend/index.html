@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Control de Herramientas — Mantenimiento Planta</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #161b25;
+      --border: #2a3040;
+      --accent: #f0a500;
+      --accent2: #00c6a7;
+      --danger: #e05252;
+      --text: #d0d8e8;
+      --muted: #6b7a96;
+      --mono: 'Share Tech Mono', monospace;
+      --sans: 'Barlow', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+    /* HEADER */
+    header {
+      background: var(--panel);
+      border-bottom: 2px solid var(--accent);
+      padding: 16px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    header .logo { font-family: var(--mono); color: var(--accent); font-size: 1.3rem; letter-spacing: 2px; }
+    header .sub { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+    /* NAV */
+    nav {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0;
+      padding: 0 32px;
+    }
+    nav button {
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 14px 20px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+    nav button:hover { color: var(--text); }
+    nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* MAIN */
+    main { padding: 32px; max-width: 1100px; margin: auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    h2 { font-family: var(--mono); color: var(--accent); font-size: 1.1rem; letter-spacing: 2px; margin-bottom: 24px; }
+
+    /* FORM */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      padding: 9px 12px;
+      border-radius: 4px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .btn {
+      padding: 9px 20px;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 12px; font-size: 0.78rem; }
+    .btn-success { background: var(--accent2); color: #000; }
+
+    /* TABLE */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: 1px;
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: rgba(240,165,0,0.04); }
+
+    /* BADGE */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .badge-active, .badge-prestado { background: rgba(240,165,0,0.15); color: var(--accent); }
+    .badge-inactive { background: rgba(224,82,82,0.15); color: var(--danger); }
+    .badge-devuelto { background: rgba(0,198,167,0.15); color: var(--accent2); }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--panel);
+      border-left: 4px solid var(--accent2);
+      color: var(--text);
+      padding: 14px 20px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    #toast.error { border-color: var(--danger); }
+
+    .empty { color: var(--muted); font-size: 0.85rem; padding: 20px 0; font-style: italic; }
+    .actions { display: flex; gap: 6px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">⚙ CTRL_HERRAMIENTAS</div>
+    <div class="sub">Sistema de Control de Préstamo — Área de Mantenimiento</div>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('herramientas')">Herramientas</button>
+  <button onclick="showSection('empleados')">Empleados</button>
+  <button onclick="showSection('prestamos')">Préstamos</button>
+  <button onclick="showSection('devoluciones')">Devoluciones</button>
+</nav>
+
+<main>
+
+  <!-- HERRAMIENTAS -->
+  <div id="sec-herramientas" class="section active">
+    <h2>// HERRAMIENTAS</h2>
+    <div class="card">
+      <div class="form-grid">
+        <div><label>Nombre</label><input id="h-nombre" placeholder="Ej: Martillo"/></div>
+        <div><label>Cantidad</label><input id="h-cantidad" type="number" placeholder="1"/></div>
+        <div><label>Estado</label>
+          <select id="h-estado">
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="crearHerramienta()">+ Registrar</button>
+    </div>
+    <div class="card table-wrap">
+      <table><thead><tr>
+        <th>ID</th><th>Nombre</th><th>Cantidad</th><th>Estado</th><th>Creado</th><th>Acciones</th>
+      </tr></thead>
+      <tbody id="tabla-herramientas"></tbody></table>
+    </div>
+  </div>
+
+  <!-- EMPLEADOS -->
+  <div id="sec-empleados" class="section">
+    <h2>// EMPLEADOS</h2>
+    <div class="card">
+      <div class="form-grid">
+        <div><label>Nombres</label><input id="e-nombres" placeholder="Nombre completo"/></div>
+        <div><label>Cédula</label><input id="e-cedula" placeholder="Número de cédula"/></div>
+        <div><label>Cargo</label><input id="e-cargo" placeholder="Ej: Técnico"/></div>
+        <div><label>Estado</label>
+          <select id="e-estado">
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="crearEmpleado()">+ Registrar</button>
+    </div>
+    <div class="card table-wrap">
+      <table><thead><tr>
+        <th>ID</th><th>Nombres</th><th>Cédula</th><th>Cargo</th><th>Estado</th><th>Acciones</th>
+      </tr></thead>
+      <tbody id="tabla-empleados"></tbody></table>
+    </div>
+  </div>
+
+  <!-- PRÉSTAMOS -->
+  <div id="sec-prestamos" class="section">
+    <h2>// PRÉSTAMOS</h2>
+    <div class="card">
+      <div class="form-grid">
+        <div><label>Empleado</label>
+          <select id="p-empleado"></select>
+        </div>
+        <div><label>Herramienta</label>
+          <select id="p-herramienta"></select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="crearPrestamo()">+ Registrar préstamo</button>
+    </div>
+    <div class="card table-wrap">
+      <table><thead><tr>
+        <th>ID</th><th>Empleado</th><th>Herramienta</th><th>Fecha</th><th>Estado</th><th>Acciones</th>
+      </tr></thead>
+      <tbody id="tabla-prestamos"></tbody></table>
+    </div>
+  </div>
+
+  <!-- DEVOLUCIONES -->
+  <div id="sec-devoluciones" class="section">
+    <h2>// DEVOLUCIONES</h2>
+    <div class="card">
+      <div class="form-grid">
+        <div><label>Préstamo activo</label>
+          <select id="d-prestamo"></select>
+        </div>
+        <div><label>Observaciones</label>
+          <input id="d-obs" placeholder="Ej: Devuelta en buen estado"/>
+        </div>
+      </div>
+      <button class="btn btn-success" onclick="crearDevolucion()">✓ Registrar devolución</button>
+    </div>
+    <div class="card table-wrap">
+      <table><thead><tr>
+        <th>ID</th><th>Préstamo</th><th>Empleado</th><th>Herramienta</th><th>Fecha devolución</th><th>Observaciones</th>
+      </tr></thead>
+      <tbody id="tabla-devoluciones"></tbody></table>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+  const API = 'http://localhost:3000/api';
+
+  function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + name).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'herramientas') loadHerramientas();
+    if (name === 'empleados') loadEmpleados();
+    if (name === 'prestamos') { loadPrestamos(); loadSelectEmpleados(); loadSelectHerramientas(); }
+    if (name === 'devoluciones') { loadDevoluciones(); loadSelectPrestamos(); }
+  }
+
+  function toast(msg, error = false) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show' + (error ? ' error' : '');
+    setTimeout(() => t.className = '', 3000);
+  }
+
+  function fmtFecha(f) {
+    return f ? new Date(f).toLocaleString('es-CO') : '—';
+  }
+
+  // ── HERRAMIENTAS ──
+  async function loadHerramientas() {
+    const res = await fetch(API + '/herramientas');
+    const data = await res.json();
+    const tb = document.getElementById('tabla-herramientas');
+    if (!data.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">Sin registros</td></tr>`; return; }
+    tb.innerHTML = data.map(h => `
+      <tr>
+        <td>${h.id}</td>
+        <td>${h.nombre}</td>
+        <td>${h.cantidad}</td>
+        <td><span class="badge badge-${h.estado === 'activo' ? 'active' : 'inactive'}">${h.estado}</span></td>
+        <td>${fmtFecha(h.created_at)}</td>
+        <td class="actions">
+          <button class="btn btn-danger btn-sm" onclick="eliminarHerramienta(${h.id})">Eliminar</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function crearHerramienta() {
+    const nombre = document.getElementById('h-nombre').value.trim();
+    const cantidad = document.getElementById('h-cantidad').value;
+    const estado = document.getElementById('h-estado').value;
+    if (!nombre || !cantidad) { toast('Completa todos los campos', true); return; }
+    const res = await fetch(API + '/herramientas', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ nombre, cantidad: parseInt(cantidad), estado })
+    });
+    const data = await res.json();
+    toast(data.mensaje || 'Creada');
+    document.getElementById('h-nombre').value = '';
+    document.getElementById('h-cantidad').value = '';
+    loadHerramientas();
+  }
+
+  async function eliminarHerramienta(id) {
+    if (!confirm('¿Eliminar herramienta #' + id + '?')) return;
+    await fetch(API + '/herramientas/' + id, { method: 'DELETE' });
+    toast('Herramienta eliminada');
+    loadHerramientas();
+  }
+
+  // ── EMPLEADOS ──
+  async function loadEmpleados() {
+    const res = await fetch(API + '/empleados');
+    const data = await res.json();
+    const tb = document.getElementById('tabla-empleados');
+    if (!data.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">Sin registros</td></tr>`; return; }
+    tb.innerHTML = data.map(e => `
+      <tr>
+        <td>${e.id}</td>
+        <td>${e.nombres}</td>
+        <td>${e.cedula}</td>
+        <td>${e.cargo}</td>
+        <td><span class="badge badge-${e.estado === 'activo' ? 'active' : 'inactive'}">${e.estado}</span></td>
+        <td class="actions">
+          <button class="btn btn-danger btn-sm" onclick="eliminarEmpleado(${e.id})">Eliminar</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function crearEmpleado() {
+    const nombres = document.getElementById('e-nombres').value.trim();
+    const cedula = document.getElementById('e-cedula').value.trim();
+    const cargo = document.getElementById('e-cargo').value.trim();
+    const estado = document.getElementById('e-estado').value;
+    if (!nombres || !cedula || !cargo) { toast('Completa todos los campos', true); return; }
+    const res = await fetch(API + '/empleados', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ nombres, cedula, cargo, estado })
+    });
+    const data = await res.json();
+    toast(data.mensaje || 'Creado');
+    ['e-nombres','e-cedula','e-cargo'].forEach(id => document.getElementById(id).value = '');
+    loadEmpleados();
+  }
+
+  async function eliminarEmpleado(id) {
+    if (!confirm('¿Eliminar empleado #' + id + '?')) return;
+    await fetch(API + '/empleados/' + id, { method: 'DELETE' });
+    toast('Empleado eliminado');
+    loadEmpleados();
+  }
+
+  // ── PRÉSTAMOS ──
+  async function loadSelectEmpleados() {
+    const res = await fetch(API + '/empleados');
+    const data = await res.json();
+    const sel = document.getElementById('p-empleado');
+    sel.innerHTML = data.filter(e => e.estado === 'activo')
+      .map(e => `<option value="${e.id}">${e.nombres}</option>`).join('');
+  }
+
+  async function loadSelectHerramientas() {
+    const res = await fetch(API + '/herramientas');
+    const data = await res.json();
+    const sel = document.getElementById('p-herramienta');
+    sel.innerHTML = data.filter(h => h.estado === 'activo')
+      .map(h => `<option value="${h.id}">${h.nombre} (x${h.cantidad})</option>`).join('');
+  }
+
+  async function loadPrestamos() {
+    const res = await fetch(API + '/prestamos');
+    const data = await res.json();
+    const tb = document.getElementById('tabla-prestamos');
+    if (!data.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">Sin registros</td></tr>`; return; }
+    tb.innerHTML = data.map(p => `
+      <tr>
+        <td>${p.id}</td>
+        <td>${p.empleado}</td>
+        <td>${p.herramienta}</td>
+        <td>${fmtFecha(p.fecha_prestamo)}</td>
+        <td><span class="badge badge-${p.estado}">${p.estado}</span></td>
+        <td class="actions">
+          <button class="btn btn-danger btn-sm" onclick="eliminarPrestamo(${p.id})">Eliminar</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function crearPrestamo() {
+    const empleado_id = document.getElementById('p-empleado').value;
+    const herramienta_id = document.getElementById('p-herramienta').value;
+    if (!empleado_id || !herramienta_id) { toast('Selecciona empleado y herramienta', true); return; }
+    const res = await fetch(API + '/prestamos', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ empleado_id: parseInt(empleado_id), herramienta_id: parseInt(herramienta_id) })
+    });
+    const data = await res.json();
+    toast(data.mensaje || 'Registrado');
+    loadPrestamos();
+  }
+
+  async function eliminarPrestamo(id) {
+    if (!confirm('¿Eliminar préstamo #' + id + '?')) return;
+    await fetch(API + '/prestamos/' + id, { method: 'DELETE' });
+    toast('Préstamo eliminado');
+    loadPrestamos();
+  }
+
+  // ── DEVOLUCIONES ──
+  async function loadSelectPrestamos() {
+    const res = await fetch(API + '/prestamos');
+    const data = await res.json();
+    const sel = document.getElementById('d-prestamo');
+    const activos = data.filter(p => p.estado === 'prestado');
+    if (!activos.length) { sel.innerHTML = '<option>Sin préstamos activos</option>'; return; }
+    sel.innerHTML = activos.map(p =>
+      `<option value="${p.id}">#${p.id} — ${p.empleado} / ${p.herramienta}</option>`
+    ).join('');
+  }
+
+  async function loadDevoluciones() {
+    const res = await fetch(API + '/devoluciones');
+    const data = await res.json();
+    const tb = document.getElementById('tabla-devoluciones');
+    if (!data.length) { tb.innerHTML = `<tr><td colspan="6" class="empty">Sin registros</td></tr>`; return; }
+    tb.innerHTML = data.map(d => `
+      <tr>
+        <td>${d.id}</td>
+        <td>#${d.prestamo_id}</td>
+        <td>${d.empleado}</td>
+        <td>${d.herramienta}</td>
+        <td>${fmtFecha(d.fecha_devolucion)}</td>
+        <td>${d.observaciones || '—'}</td>
+      </tr>`).join('');
+  }
+
+  async function crearDevolucion() {
+    const prestamo_id = document.getElementById('d-prestamo').value;
+    const observaciones = document.getElementById('d-obs').value.trim();
+    if (!prestamo_id || prestamo_id === 'Sin préstamos activos') { toast('No hay préstamos activos', true); return; }
+    const res = await fetch(API + '/devoluciones', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ prestamo_id: parseInt(prestamo_id), observaciones })
+    });
+    const data = await res.json();
+    toast(data.mensaje || 'Registrada');
+    document.getElementById('d-obs').value = '';
+    loadDevoluciones();
+    loadSelectPrestamos();
+  }
+
+  // Carga inicial
+  loadHerramientas();
+</script>
+</body>
+</html>
